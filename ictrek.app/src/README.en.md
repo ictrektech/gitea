@@ -1,5 +1,7 @@
 # Gitea __APP_VERSION__
 
+During upgrades, keep app storage and select `amd-cpu` for `amd` or `arm-cpu` for `arm`. Supply the new `profiles` explicitly when using the VOS API. Select the matching old Profile on rollback. Application APIs stay the same.
+
 Lightweight Git hosting and code review for VOS with two sibling pages: Code Management and API Integration Guide. Accounts are provisioned on first access; display names, administrator roles and language synchronize from VOS. Repositories are private by default.
 
 Select an architecture and dedicated data directory during installation. VOS public directories are supported. Bare repositories live in `git/repositories/`; LFS and attachments live in `gitea/`. Secrets stay in private application storage; metadata uses a dedicated PGV PostgreSQL database and role named gitea. After a reinstall that loses private configuration, the app adopts the existing PGV database without manual repair; delete that database and role first for a clean instance. Restrict direct NAS access independently of Gitea repository permissions. Stop the app and back up data, private configuration and the PGV gitea database together.

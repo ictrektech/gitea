@@ -21,7 +21,7 @@ dependencies:
       version: latest
       optional: false
 profiles:
-  - name: amd
+  - name: amd-cpu
     title:
       zh-CN: AMD64（x86-64）
       en: AMD64 (x86-64)
@@ -30,8 +30,8 @@ profiles:
       en: AMD64 / x86_64 platform, no GPU required.
     caps:
       arch: amd64
-    conflicts: [arm]
-  - name: arm
+    conflicts: [arm-cpu]
+  - name: arm-cpu
     title:
       zh-CN: ARM64（64 位 ARM）
       en: ARM64 (64-bit ARM)
@@ -40,7 +40,7 @@ profiles:
       en: ARM64 platform for L4T, Thor and Spark, no GPU required.
     caps:
       arch: arm64
-    conflicts: [amd]
+    conflicts: [amd-cpu]
 require-profiles: true
 storage:
   directories:

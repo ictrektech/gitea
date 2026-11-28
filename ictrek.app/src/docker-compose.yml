@@ -42,11 +42,11 @@ x-gitea: &gitea
 services:
   gitea-amd:
     <<: *gitea
-    profiles: [amd]
+    profiles: [amd-cpu]
     image: ${GITEA_AMD_IMAGE}
   gitea-arm:
     <<: *gitea
-    profiles: [arm]
+    profiles: [arm-cpu]
     image: ${GITEA_ARM_IMAGE}
   act-runner:
     restart: unless-stopped
