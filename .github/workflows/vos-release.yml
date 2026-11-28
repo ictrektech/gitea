@@ -8,14 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Tagged VOS version to publish or retry
+        description: Existing published VOS version to retry in App Store
         required: true
         type: string
-      build_unpublished:
-        description: Build from the existing unpublished trigger tag
-        required: false
-        default: false
-        type: boolean
 
 permissions:
   contents: write
@@ -29,25 +24,11 @@ jobs:
           fetch-depth: 0
 
       - name: Fetch all release tags
-        if: github.event_name == 'push' || inputs.build_unpublished
+        if: github.event_name == 'push'
         run: git fetch --force --tags origin
 
-      - name: Resolve package release source
-        if: github.event_name == 'push' || inputs.build_unpublished
-        env:
-          REQUESTED_VERSION: ${{ inputs.version }}
-        run: |
-          set -euo pipefail
-          version="${REQUESTED_VERSION:-${GITHUB_REF_NAME#vos-gitea-v}}"
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$ ]]
-          trigger="vos-gitea-v${version}"
-          git rev-parse --verify "refs/tags/${trigger}^{commit}" >/dev/null
-          [[ "$(cat ictrek.app/VERSION)" == "$version" ]]
-          git diff --exit-code "$trigger" HEAD -- . ':!.github/workflows/vos-release.yml'
-          printf '%s=%s\n' GITEA_PACKAGE_VERSION "$version" GITEA_TRIGGER_TAG "$trigger" >> "$GITHUB_ENV"
-
       - name: Write Feishu component credentials
-        if: github.event_name == 'push' || inputs.build_unpublished
+        if: github.event_name == 'push'
         run: |
           umask 077
           cat > "$HOME/.feishu.components.json" <<EOF
@@ -58,7 +39,7 @@ jobs:
           EOF
 
       - name: Install package dependencies
-        if: github.event_name == 'push' || inputs.build_unpublished
+        if: github.event_name == 'push'
         run: |
           mkdir -p "$HOME/dev/build/gitea/python"
           python3 -m pip install --target "$HOME/dev/build/gitea/python" 'PyYAML==6.0.3'
@@ -66,22 +47,22 @@ jobs:
       - name: Build pull-mode package
         env:
           GH_TOKEN: ${{ github.token }}
-        if: github.event_name == 'push' || inputs.build_unpublished
+        if: github.event_name == 'push'
         run: |
           set -euo pipefail
-          VERSION="$GITEA_PACKAGE_VERSION"
+          VERSION="${GITHUB_REF_NAME#vos-gitea-v}"
           PYTHONPATH="$HOME/dev/build/gitea/python" PACKAGE_VERSION="$VERSION" ./ictrek.app/scripts/package.sh
           test -f "$HOME/dev/build/gitea/ictrek.app/gitea_${VERSION}_pull.tar"
 
       - name: Create release notes
-        if: github.event_name == 'push' || inputs.build_unpublished
+        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG_PREFIX: vos-gitea-v
         run: |
           set -euo pipefail
-          VERSION="$GITEA_PACKAGE_VERSION"
-          CURRENT="$GITEA_TRIGGER_TAG"
+          VERSION="${GITHUB_REF_NAME#vos-gitea-v}"
+          CURRENT="${GITHUB_REF_NAME}"
           PUBLIC_TAG="v${VERSION}"
           export PUBLIC_TAG
           PREVIOUS="$(gh release list --limit 100 --json tagName,publishedAt --jq '[.[] | select(.tagName != env.PUBLIC_TAG) | select(.tagName | startswith("v"))] | sort_by(.publishedAt) | reverse | .[0].tagName // ""')"
@@ -98,14 +79,14 @@ jobs:
           } > release-notes.md
 
       - name: Publish GitHub release
-        if: github.event_name == 'push' || inputs.build_unpublished
+        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION="$GITEA_PACKAGE_VERSION"
+          VERSION="${GITHUB_REF_NAME#vos-gitea-v}"
           PUBLIC_TAG="v${VERSION}"
           if ! git ls-remote --exit-code --tags origin "refs/tags/${PUBLIC_TAG}" >/dev/null 2>&1; then
-            git tag "$PUBLIC_TAG" "$GITEA_TRIGGER_TAG^{commit}"
+            git tag "$PUBLIC_TAG" "$GITHUB_SHA"
             git push origin "$PUBLIC_TAG"
           fi
           gh release create "$PUBLIC_TAG" "$HOME/dev/build/gitea/ictrek.app/gitea_${VERSION}_pull.tar" \
@@ -115,7 +96,7 @@ jobs:
             --notes-file release-notes.md
 
       - name: Download existing release for publication retry
-        if: github.event_name == 'workflow_dispatch' && !inputs.build_unpublished
+        if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_VERSION: ${{ inputs.version }}
