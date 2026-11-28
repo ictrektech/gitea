@@ -44,9 +44,7 @@ jobs:
           git rev-parse --verify "refs/tags/${trigger}^{commit}" >/dev/null
           [[ "$(cat ictrek.app/VERSION)" == "$version" ]]
           git diff --exit-code "$trigger" HEAD -- . ':!.github/workflows/vos-release.yml'
-          printf 'GITEA_PACKAGE_VERSION=%s
-GITEA_TRIGGER_TAG=%s
-' "$version" "$trigger" >> "$GITHUB_ENV"
+          printf '%s=%s\n' GITEA_PACKAGE_VERSION "$version" GITEA_TRIGGER_TAG "$trigger" >> "$GITHUB_ENV"
 
       - name: Write Feishu component credentials
         if: github.event_name == 'push' || inputs.build_unpublished
