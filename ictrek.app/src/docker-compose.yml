@@ -1,5 +1,6 @@
 x-gitea: &gitea
   restart: unless-stopped
+  pull_policy: missing
   networks:
     vos_default:
       aliases: [gitea, ictrek-gitea]
@@ -50,6 +51,7 @@ services:
     image: ${GITEA_ARM_IMAGE}
   act-runner:
     restart: unless-stopped
+    pull_policy: missing
     image: docker.io/gitea/runner:5.3.0
     networks: [vos_default]
     environment:
@@ -71,6 +73,7 @@ services:
         exec /sbin/tini -- /usr/local/bin/run.sh
   gitea-mcp:
     restart: unless-stopped
+    pull_policy: missing
     image: docker.gitea.com/gitea-mcp-server:1.12.0
     networks: [vos_default]
     environment:

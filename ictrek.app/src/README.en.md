@@ -1,5 +1,13 @@
 # Gitea __APP_VERSION__
 
+## Offline startup
+
+Once installation has completed and the images are present locally, booting or restarting the app offline reuses those images, and the platform stops contacting the external registry.
+
+Whether the app starts is still decided by the platform's external-resource readiness gate: containers start only after the app storage space and other required resources are ready and the platform has created the `/var/run/vos/apps/com.ictrek.gitea` runtime directory. The app package does not create that directory itself and does not disable the gate, so data is not written to the system disk before the storage volume is mounted. Local dependencies such as PGV must still be ready, and the target images must be prepared before first installation or an upgrade.
+
+This startup behavior does not change Gitea API paths, authentication, requests, or responses.
+
 During upgrades, keep app storage and select `amd-cpu` for `amd` or `arm-cpu` for `arm`. Supply the new `profiles` explicitly when using the VOS API. Select the matching old Profile on rollback. Application APIs stay the same.
 
 Lightweight Git hosting and code review for VOS with two sibling pages: Code Management and API Integration Guide. Accounts are provisioned on first access; display names, administrator roles and language synchronize from VOS. Repositories are private by default.
