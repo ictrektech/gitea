@@ -106,3 +106,9 @@ Secrets 为 `FEISHU_APP_ID`、`FEISHU_APP_SECRET`、`APPSTORE_IP`、`APPSTORE_TO
 每次代码更新前检查 `UPSTREAM` 指定源的变化，活跃维护期间至少每周检查一次。通过本地 fetch 和普通 merge 合入 `main`，处理冲突并保留 VOS 集成，验证后再推送。上游版本变化时同步更新版本基线。完整规则见 [AGENTS.md](AGENTS.md)。
 
 保留上游 [MIT 许可证](LICENSE)。
+
+### VAI build notifications
+
+GitHub Actions reports completed builds to the VAI Feishu group using repository secrets `FEISHU_APP_ID`, `FEISHU_APP_SECRET` and `VAI_FEISHU_CHAT_ID`. Failures include job and step details when available, plus a link to the run. VOS store publication is reported separately by vos-publisher.
+
+For image builds, sync `.github/vai_notify.py` with the source and install Python 3. The build host uses `~/.feishu.json` and resolves the unique VAI group unless `VAI_FEISHU_CHAT_ID` is set. Notification failures preserve the build exit code. Covered scripts: `build_image.sh`.
