@@ -93,7 +93,7 @@ jobs:
           fi
           gh release create "$PUBLIC_TAG" "$HOME/dev/build/gitea/ictrek.app/gitea_${VERSION}_pull.tar" \
             --verify-tag \
-            --prerelease \
+            --latest \
             --title "v${VERSION}" \
             --notes-file release-notes.md
       - name: Pass the release version to the store
